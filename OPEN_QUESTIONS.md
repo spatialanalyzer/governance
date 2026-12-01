@@ -22,16 +22,35 @@ listed later in this register.
   [exact-target product model](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/exact-target-product-model.md).
 - The exact SpatialAnalyzer release configured by the built target, the
   activated SDK engine/type library version, and the connected SpatialAnalyzer
-  application version are distinct claims. Runtime evidence takes precedence;
-  when it is unavailable, an operator may attest a claim with an explicit
-  version and a non-sensitive evidence reference, but attestation cannot mask
-  a runtime mismatch. Missing or mismatched identity fails closed. MP
-  admission also requires a bounded execution-channel probe for the current
-  worker generation; a successful `ConnectEx` alone is not readiness. An
-  authoritative connected-application version probe remains provisional
-  pending vendor guidance. See
-  [Briosa runtime boundary and lifecycle](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/runtime-boundary-and-lifecycle.md)
-  and [briosa#70](https://github.com/spatialanalyzer/briosa/issues/70).
+  application version are distinct claims. Runtime evidence takes precedence,
+  missing or mismatched identity fails closed, and `ConnectEx` alone is not
+  readiness:
+  - The activated-SDK claim must be an exact match before any probe is issued.
+    One bounded, read-only readiness probe per attachment (the MP step
+    `Make a System String` with `String Content` = `SA Version` and no format
+    string) then reads the connected application's version; MP work (including
+    interaction-mode commands) is admitted only when that claim also matches.
+  - Reading the connected application's version this way is **Provisional**
+    until the vendor confirms the string's format and meaning
+    ([briosa#70](https://github.com/spatialanalyzer/briosa/issues/70)). On one
+    licensed installation of each release, with matching SDK and application,
+    the step returned that release in the same format. In a licensed
+    mixed-release check, the activated SDK was `2026.1.0529.7` and the probe
+    recognized `2024.1.0508.5`, the release of the application started first.
+    The start order and returned release support the inference that the SDK
+    attached to the 2024 application. The attachment had no independent
+    confirmation.
+  - An operator may attest either claim independently with an explicit version
+    and a non-sensitive evidence reference. A matching SDK attestation permits
+    the probe when the activated SDK's runtime version is unavailable. A
+    matching connected-SA attestation permits MP admission only when the probe
+    succeeds with MP code `2` and retrieves unrecognized text. For each claim,
+    runtime evidence takes precedence over attestation.
+  - Both exact targets, SpatialAnalyzer `2026.1.0529.7` and `2024.1.0508.5`,
+    implement the rule documented in
+    [Briosa runtime boundary and lifecycle](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/runtime-boundary-and-lifecycle.md).
+    [briosa#476](https://github.com/spatialanalyzer/briosa/issues/476)
+    tracks the licensed validation work for both targets.
 - Briosa semantic version, exact SpatialAnalyzer target, Windows runtime
   architecture, behavioral compatibility major and revision, protocol artifact
   snapshot, and language-client package version are independent coordinates.

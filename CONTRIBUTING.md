@@ -50,6 +50,10 @@ Acceptance is not guaranteed.
 Breaking changes to the gRPC or Protocol Buffers API require the major-decision
 process in [GOVERNANCE.md](GOVERNANCE.md) and a documented migration path.
 
+For engineering verification expectations, contributors should consult Briosa's
+[software verification strategy](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/verification-strategy.md),
+which is the canonical verification reference.
+
 ## Public record
 
 Contributions, reviews, issues, and related account information form part of a
